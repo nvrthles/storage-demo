@@ -1,0 +1,20 @@
+# This file is NOT applied with kubectl apply.
+# After deleting pvc-case3-retain, pv-case3-retain enters "Released" state.
+# To make it Available again (bindable to a new PVC), patch out the claimRef:
+#
+# kubectl patch pv pv-case3-retain -p '{"spec":{"claimRef":null}}'
+#
+# The YAML below shows what the patch removes — the claimRef field that
+# Kubernetes sets when a PVC binds to a PV.
+
+# For reference: this is what a bound PV's spec.claimRef looks like:
+# spec:
+#   claimRef:
+#     apiVersion: v1
+#     kind: PersistentVolumeClaim
+#     name: pvc-case3-retain
+#     namespace: pv-demo
+#     resourceVersion: "XXXXX"
+#     uid: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+#
+# Removing claimRef sets the PV back to Available so a new PVC can bind to it.

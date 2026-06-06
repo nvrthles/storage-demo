@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-case2-rwo
+  namespace: pv-demo
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: nrs-hq-kubwor1
+  containers:
+    - name: writer
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          echo "RWO pod on $(hostname) at $(date)" >> /data/log.txt
+          cat /data/log.txt
+          sleep 3600
+      volumeMounts:
+        - name: rwo-vol
+          mountPath: /data
+  volumes:
+    - name: rwo-vol
+      persistentVolumeClaim:
+        claimName: pvc-case2-rwo
+  restartPolicy: Never

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-case4
+  namespace: pv-demo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: local-storage
+  # With WaitForFirstConsumer, this PVC stays Pending until a Pod uses it.
+  # The scheduler decides which node to run the Pod on, then the PVC
+  # binds to the PV on that node.

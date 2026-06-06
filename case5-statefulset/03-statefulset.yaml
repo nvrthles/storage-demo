@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: webapp
+  namespace: pv-demo
+spec:
+  serviceName: webapp
+  replicas: 2
+  selector:
+    matchLabels:
+      app: webapp
+  template:
+    metadata:
+      labels:
+        app: webapp
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "Pod $(hostname) started at $(date)" >> /storage/history.txt
+              echo "My unique storage is at /storage — only I write here."
+              cat /storage/history.txt
+              sleep 3600
+          volumeMounts:
+            - name: data
+              mountPath: /storage
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: local-storage
+        resources:
+          requests:
+            storage: 500Mi
+  # volumeClaimTemplates creates one PVC per Pod, named:
+  #   data-webapp-0  (binds to pv-case5-sts-0, scheduled on kubwor1)
+  #   data-webapp-1  (binds to pv-case5-sts-1, scheduled on kubwor2)
+  #
+  # If webapp-0 is deleted and recreated, it reattaches to data-webapp-0 —
+  # its identity and storage are stable.

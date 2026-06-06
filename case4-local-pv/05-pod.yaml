@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-case4
+  namespace: pv-demo
+spec:
+  # No nodeSelector set — the scheduler will pick the node based on
+  # which local PV the PVC binds to (WaitForFirstConsumer binding mode).
+  containers:
+    - name: writer
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          echo "Local PV demo — running on node: $(cat /etc/hostname)" > /data/node.txt
+          echo "Written at: $(date)" >> /data/node.txt
+          cat /data/node.txt
+          sleep 3600
+      volumeMounts:
+        - name: local-vol
+          mountPath: /data
+  volumes:
+    - name: local-vol
+      persistentVolumeClaim:
+        claimName: pvc-case4
+  restartPolicy: Never

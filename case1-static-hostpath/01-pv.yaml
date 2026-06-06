@@ -1,0 +1,107 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-case1
+  labels:
+    demo-case: case1
+spec:
+  capacity:
+    storage: 1Gi
+    # Other units are valid: 500Mi, 10Gi, 2Ti. Kubernetes uses binary
+    # SI suffixes (Ki/Mi/Gi/Ti) though decimal (K/M/G/T) also parses.
+    # Cloud provisioners will round up to their minimum disk size (e.g.
+    # AWS EBS minimum is 1Gi, Azure Disk minimum is 1Gi).
+
+  volumeMode: Filesystem
+  # Filesystem (default): volume is mounted as a directory inside the container.
+  # Block: volume is exposed as a raw block device (/dev/xvdf style) — no filesystem.
+  #   Used for databases (PostgreSQL, Oracle) that manage their own I/O.
+  #   Not all backends support Block mode; hostPath and local do, NFS does not.
+
+  accessModes:
+    - ReadWriteOnce
+    # Backend support matrix for access modes:
+    #
+    #   Backend              RWO   ROX   RWX   RWOP*
+    #   ─────────────────    ───   ───   ───   ────
+    #   hostPath             yes   yes   yes   yes
+    #   local                yes   no    no    yes
+    #   NFS                  yes   yes   yes   no
+    #   AWS EBS (gp2/gp3)    yes   no    no    yes
+    #   AWS EFS              yes   yes   yes   no
+    #   Azure Disk           yes   no    no    yes
+    #   Azure Files (SMB)    yes   yes   yes   no
+    #   GCE Persistent Disk  yes   yes   no    yes
+    #   CephFS / Rook        yes   yes   yes   no
+    #   Longhorn             yes   no    yes   yes
+    #
+    #   * RWOP (ReadWriteOncePod) added in K8s 1.22 — limits mount to a single Pod,
+    #     stricter than RWO (which allows multiple pods on the same node).
+
+  persistentVolumeReclaimPolicy: Retain
+  # Retain  — PV moves to Released after PVC deletion; data is kept; admin reclaims manually.
+  # Delete  — PV object and backing storage are deleted automatically (provisioner required).
+  # Recycle — Deprecated. Wiped the volume and made it Available again.
+  #
+  # Static PVs (like this one) should almost always use Retain.
+  # Dynamic provisioners default to Delete — override per StorageClass for production.
+
+  storageClassName: ""
+  # ""  — no StorageClass; only manually created PVCs with storageClassName: "" will bind.
+  # If omitted entirely, K8s uses the cluster's default StorageClass (if one exists).
+  # Named class — e.g. "standard", "gp2", "managed-premium". PVC must request the same
+  # class name to bind. Dynamic provisioners attach to a named class.
+
+  hostPath:
+    path: /mnt/pv-demo/case1
+    type: DirectoryOrCreate
+    # hostPath is for single-node dev/test only. In production, replace this
+    # entire block with the appropriate backend stanza. Examples:
+    #
+    # ── NFS ─────────────────────────────────────────────────────────────────
+    # nfs:
+    #   server: 10.8.3.50          # NFS server IP or hostname
+    #   path: /exports/pv-case1    # Exported path on the NFS server
+    #   readOnly: false
+    #
+    # ── AWS EBS (static, pre-provisioned volume) ─────────────────────────────
+    # awsElasticBlockStore:
+    #   volumeID: vol-0a1b2c3d4e5f67890   # Must be in the same AZ as the node
+    #   fsType: ext4
+    #
+    # ── Azure Disk ───────────────────────────────────────────────────────────
+    # azureDisk:
+    #   diskName: myAKSDisk
+    #   diskURI: /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Compute/disks/myAKSDisk
+    #   kind: Managed                      # Managed | Shared | Dedicated
+    #   fsType: ext4
+    #   readOnly: false
+    #
+    # ── GCE Persistent Disk ──────────────────────────────────────────────────
+    # gcePersistentDisk:
+    #   pdName: my-gce-disk
+    #   fsType: ext4
+    #
+    # ── CephRBD (Rook-managed) ───────────────────────────────────────────────
+    # rbd:
+    #   monitors:
+    #     - 10.8.3.60:6789
+    #   pool: rbd
+    #   image: pv-case1
+    #   user: admin
+    #   secretRef:
+    #     name: ceph-secret
+    #   fsType: ext4
+    #   readOnly: false
+    #
+    # ── CSI (the modern way — covers most cloud/vendor backends) ─────────────
+    # csi:
+    #   driver: ebs.csi.aws.com            # Driver name varies by vendor
+    #   volumeHandle: vol-0a1b2c3d4e5f67890
+    #   fsType: ext4
+    #   volumeAttributes:
+    #     storage.kubernetes.io/csiProvisionerIdentity: "..."
+    #
+    # Note: raw in-tree plugins (awsElasticBlockStore, gcePersistentDisk, etc.)
+    # are deprecated in favour of their CSI equivalents as of K8s 1.17+.
+    # Prefer csi: stanzas for any new workload.

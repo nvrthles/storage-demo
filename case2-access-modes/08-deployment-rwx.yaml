@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deploy-case2-rwx
+  namespace: pv-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rwx-writer
+  template:
+    metadata:
+      labels:
+        app: rwx-writer
+    spec:
+      containers:
+        - name: writer
+          image: busybox:1.36
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                echo "Written by $(hostname) at $(date)" >> /shared/log.txt
+                sleep 5
+              done
+          volumeMounts:
+            - name: shared-vol
+              mountPath: /shared
+      volumes:
+        - name: shared-vol
+          persistentVolumeClaim:
+            claimName: pvc-case2-rwx

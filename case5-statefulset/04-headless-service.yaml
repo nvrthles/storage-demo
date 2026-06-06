@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: webapp
+  namespace: pv-demo
+spec:
+  clusterIP: None    # Headless service — required by StatefulSet for stable DNS
+  selector:
+    app: webapp
+  ports:
+    - port: 80
+      name: web
+  # Each Pod gets a stable DNS entry:
+  #   webapp-0.webapp.pv-demo.svc.cluster.local
+  #   webapp-1.webapp.pv-demo.svc.cluster.local

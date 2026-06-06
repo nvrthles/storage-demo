@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-case4-node1
+  labels:
+    demo-case: case4
+    node: nrs-hq-kubwor1
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  local:
+    path: /mnt/pv-demo/case4
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - nrs-hq-kubwor1
+  # Unlike hostPath, a local PV declares which node owns the storage.
+  # Kubernetes will only schedule Pods that use this PV onto nrs-hq-kubwor1.

@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-case6-gold
+  namespace: pv-demo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: ""
+  selector:
+    matchLabels:
+      tier: gold         # Only bind to a PV that has label tier=gold
+    # matchExpressions is also supported for more complex rules:
+    # matchExpressions:
+    #   - key: tier
+    #     operator: In
+    #     values: [gold, platinum]

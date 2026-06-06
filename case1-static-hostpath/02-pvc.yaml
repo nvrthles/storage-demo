@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-case1
+  namespace: pv-demo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: ""
+  # No volumeName set — Kubernetes will bind this to any Available PV
+  # that satisfies the access mode and capacity requirements.

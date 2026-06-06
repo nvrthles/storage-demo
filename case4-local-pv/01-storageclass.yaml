@@ -1,0 +1,15 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-storage
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+# WaitForFirstConsumer: PVC stays Pending until a Pod that uses it
+# is scheduled. The scheduler picks the optimal node, then the PVC
+# binds to a PV on that node.
+#
+# Immediate (default): PVC binds as soon as it is created, before any
+# Pod is scheduled — can lead to Pods being forced onto nodes they
+# shouldn't run on.
+reclaimPolicy: Retain
+allowVolumeExpansion: false

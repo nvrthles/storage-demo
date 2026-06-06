@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-case3-retain
+  namespace: pv-demo
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: nrs-hq-kubwor1
+  containers:
+    - name: writer
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          echo "Important data written at $(date)" > /data/important.txt
+          echo "This data should survive after PVC deletion (Retain policy)"
+          cat /data/important.txt
+          sleep 3600
+      volumeMounts:
+        - name: retain-vol
+          mountPath: /data
+  volumes:
+    - name: retain-vol
+      persistentVolumeClaim:
+        claimName: pvc-case3-retain
+  restartPolicy: Never
